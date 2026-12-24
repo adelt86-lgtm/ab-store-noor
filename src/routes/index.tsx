@@ -770,7 +770,7 @@ function Storefront({ slug, focusProductId }: { slug: string; focusProductId?: s
                     const key = `${variantProduct.id}:${selected.id}`;
                     const i = c.findIndex((x) => `${x.id}:${x.variantId || ""}` === key);
                     if (i >= 0) { const n=[...c]; const line=n[i]; if(line) n[i]={...line,qty:line.qty+1}; return n; }
-                    return [...c,{id:String(variantProduct.id),name:variantProduct.name,price:Number(selected.price)||0,image:variantProduct.image,qty:1,variantId:String(selected.id),variantColor:selected.color,variantTaille:selected.taille,variantPointure:selected.pointure}];
+                    return [...c,{id:String(variantProduct.id),name:variantProduct.name,price:Number(selected.price)||0,image:variantProduct.image,qty:1,variantId:String(selected.id),variantColor:selected.color??null,variantTaille:selected.taille??null,variantPointure:selected.pointure??null}];
                   });
                   setVariantProduct(null); setCartPulse(true); window.setTimeout(()=>setCartPulse(false),850);
                 }}>{language === "fr" ? "Ajouter au panier" : "إضافة إلى السلة"}</button>

@@ -242,7 +242,7 @@ export async function loadProducts(storeId: string): Promise<UiProduct[]> {
     id: r.id,
     name: r.name,
     category: r.category || "عام",
-    fulfillmentType: r.fulfillment_type === "digital" ? "digital" : "physical",
+    fulfillmentType: r.fulfillment_type === "digital" ? ("digital" as const) : ("physical" as const),
     digitalDeliveryNote: r.digital_delivery_note || "",
     price: Number(r.price) || 0,
     oldPrice: r.old_price != null ? Number(r.old_price) : null,

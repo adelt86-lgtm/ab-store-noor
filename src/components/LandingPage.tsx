@@ -149,7 +149,7 @@ export function LandingPage() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const landingCategory = LANDING_CATEGORIES[landingIndex];
+  const landingCategory = LANDING_CATEGORIES[landingIndex] ?? LANDING_CATEGORIES[0];
   const landingCopy =
     language === "fr" ? landingCategory.fr : landingCategory.ar;
 
@@ -753,7 +753,7 @@ export function LandingPage() {
                   (landingIndex + offset + LANDING_CATEGORIES.length) %
                   LANDING_CATEGORIES.length;
 
-                const item = LANDING_CATEGORIES[index];
+                const item = LANDING_CATEGORIES[index] ?? LANDING_CATEGORIES[0];
                 const copy = language === "fr" ? item.fr : item.ar;
                 const active = offset === 0;
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   BarChart3,
   BrainCircuit,
@@ -21,7 +22,7 @@ import {
   Zap,
 } from "lucide-react";
 import { PRICING } from "@/lib/pricing";
-import { getLanguage } from "@/i18n";
+import { useLanguage } from "@/i18n";
 import { platformTranslations } from "@/i18n/platform";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { loadPlatformStats, recordPlatformVisit, type PlatformStats } from "@/lib/storeData";
@@ -100,11 +101,19 @@ const LANDING_CATEGORIES = [
 ] as const;
 
 const FEATURES = [
-  { icon: Store, ar: ["متجر باسمك", "رابط متجر جاهز للمشاركة على Facebook وInstagram وWhatsApp"], fr: ["Une boutique à votre nom", "Un lien prêt à partager sur Facebook, Instagram et WhatsApp"] },
+  { icon: Store, ar: ["متجر باسمك", "رابط متجر جاهز للمشاركة على Facebook و Instagram و WhatsApp"], fr: ["Une boutique à votre nom", "Un lien prêt à partager sur Facebook, Instagram et WhatsApp"] },
   { icon: ShoppingBag, ar: ["طلبات منظمة", "Checkout واحد يحفظ بيانات الزبون والمنتجات والتوصيل"], fr: ["Commandes structurées", "Un checkout unique pour les données client, produits et livraison"] },
-  { icon: Package, ar: ["منتجات وVariants", "السعر والمخزون لكل منتج أو Variant عند الحاجة"], fr: ["Produits et variantes", "Prix et stock par produit ou par variante lorsque nécessaire"] },
+  { icon: Package, ar: ["منتجات و Variants", "السعر والمخزون لكل منتج أو Variant عند الحاجة"], fr: ["Produits et variantes", "Prix et stock par produit ou par variante lorsque nécessaire"] },
   { icon: Truck, ar: ["التوصيل", "إعدادات توصيل وطنية أو محلية وإدارة الطلبات من اللوحة"], fr: ["Livraison", "Livraison nationale ou locale et gestion depuis le tableau de bord"] },
-  { icon: Zap, ar: ["التسويق والتحليلات", "UTM وfbclid وMeta Pixel وإسناد الطلبات للمصدر عند توفر البيانات"], fr: ["Marketing & analytics", "UTM, fbclid, Meta Pixel et attribution des commandes lorsque les données sont disponibles"] },
+  { icon: Zap, ar: ["التسويق والتحليلات", "UTM و fbclid و Meta Pixel وإسناد الطلبات للمصدر عند توفر البيانات"], fr: ["Marketing & analytics", "UTM, fbclid, Meta Pixel et attribution des commandes lorsque les données sont disponibles"] },
+] as const;
+
+const SHIPPING_CARRIERS = [
+  { name: "Yalidine", logo: "/shipping-logos/yalidine.png" },
+  { name: "ZR Express", logo: "/shipping-logos/zr-express.png" },
+  { name: "Maystro Delivery", logo: "/shipping-logos/maystro.svg" },
+  { name: "Noest", logo: "/shipping-logos/noest.png" },
+  { name: "DHD", logo: "/shipping-logos/dhd.png" },
 ] as const;
 
 function formatMoney(n: number) {
@@ -114,11 +123,19 @@ function formatMoney(n: number) {
 }
 
 export function LandingPage() {
-  const language = getLanguage();
+  const language = useLanguage();
+  const isFr = language === "fr";
   const t = platformTranslations[language].landing;
+  const ActionArrow = isFr ? ArrowRight : ArrowLeft;
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [cycle, setCycle] = useState<"monthly" | "yearly">("monthly");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.title = isFr
+      ? "Dzair Store — Créez votre boutique en ligne en Algérie"
+      : "Dzair Store | دزاير ستور — أنشئ متجرك الإلكتروني في الجزائر";
+  }, [isFr]);
 
   useEffect(() => {
     initMetaPixel();
@@ -460,10 +477,6 @@ export function LandingPage() {
           inset-inline-end: max(14px,calc(50% - 625px));
         }
       
-        .dzg-category-prev svg {
-          transform: rotate(180deg);
-        }
-      
         .dzg-category-bottom {
           position: relative;
           z-index: 5;
@@ -638,16 +651,16 @@ export function LandingPage() {
             <small>{t.brandTag}</small>
           </span>
         </a>
-        <button className="dzg-mobile-toggle" type="button" aria-label={mobileMenuOpen ? (language === "fr" ? "Fermer le menu" : "إغلاق القائمة") : (language === "fr" ? "Ouvrir le menu" : "فتح القائمة")} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <X size={21}/> : <Menu size={21}/>}</button>
+        <button className="dzg-mobile-toggle" type="button" aria-label={mobileMenuOpen ? (isFr ? "Fermer le menu" : "إغلاق القائمة") : (isFr ? "Ouvrir le menu" : "فتح القائمة")} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <X size={21}/> : <Menu size={21}/>}</button>
         <nav className={`dzg-nav ${mobileMenuOpen ? "is-open" : ""}`} onClick={() => setMobileMenuOpen(false)}>
           <a href="#home" className="on">{t.navHome}</a>
           <a href="#features">{t.navFeatures}</a>
           <a href="#how">{t.navHow}</a>
           <a href="#pricing">{t.navPricing}</a>
           <a href="#faq">{t.navFaq}</a>
-          <a href="/dashboard">{t.contact}</a>
-          <a href="/privacy">{t.privacy}</a>
-          <a href="/terms">{t.terms}</a>
+          <a href="/privacy" className="dzg-nav-mobile-only">{t.privacy}</a>
+          <a href="/terms" className="dzg-nav-mobile-only">{t.terms}</a>
+          <a href="/dashboard" className="dzg-nav-mobile-only dzg-nav-login-link">{t.login}</a>
         </nav>
         <div className="dzg-header-actions">
           <LanguageSwitcher />
@@ -663,7 +676,7 @@ export function LandingPage() {
             <h1>{t.heroTitle}<br />{t.heroTitle2}</h1>
             <p>{t.heroDesc}</p>
             <div className="dzg-hero-actions">
-              <a href="/dashboard" className="dzg-btn dzg-btn-lg" onClick={() => track("hero")}>{t.startFree} <ArrowLeft size={18} /></a>
+              <a href="/dashboard" className="dzg-btn dzg-btn-lg" onClick={() => track("hero")}>{t.startFree} <ActionArrow size={18} /></a>
               <a href="#features" className="dzg-btn-outline dzg-btn-lg">{t.discover}</a>
             </div>
             <ul className="dzg-mini-feats">
@@ -674,45 +687,56 @@ export function LandingPage() {
             </ul>
             <div className="dzg-hero-proof">
               <div className="dzg-proof-avatars" aria-hidden="true"><span>D</span><span>+</span><span>58</span></div>
-              <span>{language === "fr" ? "Pensé pour le commerce algérien, prêt à évoluer." : "مصمّم للتجارة الجزائرية، وجاهز لينمو معك."}</span>
+              <span>{isFr ? "Pensé pour le commerce algérien, prêt à évoluer." : "مصمّم للتجارة الجزائرية، وجاهز لينمو معك."}</span>
             </div>
           </div>
-          <div className="dzg-hero-visual" aria-label={language === "fr" ? "Aperçu du tableau de bord Dzair Store" : "معاينة لوحة تحكم Dzair Store"}>
+          <div className="dzg-hero-visual" aria-label={isFr ? "Aperçu du tableau de bord Dzair Store" : "معاينة لوحة تحكم Dzair Store"}>
             <div className="dzg-hero-glow" />
             <div className="dzg-hero-orbit dzg-hero-orbit-one" />
             <div className="dzg-hero-orbit dzg-hero-orbit-two" />
             <div className="dzg-hero-dashboard">
-              <div className="dzg-hero-dashbar"><span className="dzg-window-dots"><i/><i/><i/></span><b>Dzair Store <small>STUDIO</small></b><span className="dzg-live-pill"><i />{language === "fr" ? "Aperçu" : "معاينة"}</span></div>
+              <div className="dzg-hero-dashbar"><span className="dzg-window-dots"><i/><i/><i/></span><b>Dzair Store <small>STUDIO</small></b><span className="dzg-live-pill"><i />{isFr ? "Aperçu" : "معاينة"}</span></div>
               <div className="dzg-hero-dashbody">
                 <aside className="dzg-hero-sidebar"><span className="dzg-side-logo"><ShoppingBag size={16}/></span><i className="active"><BarChart3 size={16}/></i><i><Package size={16}/></i><i><ShoppingBag size={16}/></i><i><Settings2 size={16}/></i></aside>
                 <div className="dzg-hero-workspace">
-                  <div className="dzg-workspace-head"><div><small>{language === "fr" ? "VUE D’ENSEMBLE" : "نظرة عامة"}</small><strong>{language === "fr" ? "Bonjour, commerçant" : "مرحبًا، أيها التاجر"}</strong></div><span className="dzg-avatar-mini">DS</span></div>
-                  <div className="dzg-kpi-row"><div><small>{language === "fr" ? "Commandes" : "الطلبات"}</small><b>128</b><em>↗ 18,6%</em></div><div><small>{language === "fr" ? "Ventes" : "المبيعات"}</small><b>248 500 <small>DZD</small></b><em>↗ 12,4%</em></div></div>
-                  <div className="dzg-chart-card"><div><b>{language === "fr" ? "Activité commerciale" : "نشاط المتجر"}</b><span>{language === "fr" ? "7 derniers jours" : "آخر 7 أيام"}</span></div><div className="dzg-chart-bars" aria-hidden="true">{[36,52,44,70,55,86,66,96,62,78,48,88,68,100,73,84].map((h,i)=><i key={i} style={{height:`${h}%`}} />)}</div><div className="dzg-chart-days"><span>{language === "fr" ? "Lun" : "اثن"}</span><span>{language === "fr" ? "Mer" : "أرب"}</span><span>{language === "fr" ? "Ven" : "جمع"}</span><span>{language === "fr" ? "Dim" : "أحد"}</span></div></div>
-                  <div className="dzg-hero-orders"><span><i className="order-dot"/><b>{language === "fr" ? "Nouvelle commande" : "طلب جديد"}</b></span><strong>+ 12 500 DZD</strong></div>
+                  <div className="dzg-workspace-head"><div><small>{isFr ? "VUE D’ENSEMBLE" : "نظرة عامة"}</small><strong>{isFr ? "Bonjour, commerçant" : "مرحبًا، أيها التاجر"}</strong></div><span className="dzg-avatar-mini">DS</span></div>
+                  <div className="dzg-kpi-row"><div><small>{isFr ? "Commandes" : "الطلبات"}</small><b><bdi dir="ltr">128</bdi></b><em><bdi dir="ltr">↗ 18,6%</bdi></em></div><div><small>{isFr ? "Ventes" : "المبيعات"}</small><b><bdi dir="ltr">248 500 <small>DZD</small></bdi></b><em><bdi dir="ltr">↗ 12,4%</bdi></em></div></div>
+                  <div className="dzg-chart-card"><div><b>{isFr ? "Activité commerciale" : "نشاط المتجر"}</b><span>{isFr ? "7 derniers jours" : "آخر 7 أيام"}</span></div><div className="dzg-chart-bars" aria-hidden="true">{[36,52,44,70,55,86,66,96,62,78,48,88,68,100,73,84].map((h,i)=><i key={i} style={{height:`${h}%`}} />)}</div><div className="dzg-chart-days"><span>{isFr ? "Lun" : "اثن"}</span><span>{isFr ? "Mer" : "أرب"}</span><span>{isFr ? "Ven" : "جمع"}</span><span>{isFr ? "Dim" : "أحد"}</span></div></div>
+                  <div className="dzg-hero-orders"><span><i className="order-dot"/><b>{isFr ? "Nouvelle commande" : "طلب جديد"}</b></span><strong><bdi dir="ltr">+ 12 500 DZD</bdi></strong></div>
                 </div>
               </div>
             </div>
-            <div className="dzg-float-insight"><span><Sparkles size={15}/></span><div><b>{language === "fr" ? "Une vision plus claire" : "رؤية أوضح لتجارتك"}</b><small>{language === "fr" ? "Vos données, vos décisions" : "بياناتك تساعدك على القرار"}</small></div></div>
-            <div className="dzg-float-store"><span><Store size={17}/></span><div><b>{language === "fr" ? "Votre boutique" : "متجرك الخاص"}</b><small>dzair.store</small></div><ArrowUpRight size={16}/></div>
+            <div className="dzg-float-insight"><span><Sparkles size={15}/></span><div><b>{isFr ? "Une vision plus claire" : "رؤية أوضح لتجارتك"}</b><small>{isFr ? "Vos données, vos décisions" : "بياناتك تساعدك على القرار"}</small></div></div>
+            <div className="dzg-float-store"><span><Store size={17}/></span><div><b>{isFr ? "Votre boutique" : "متجرك الخاص"}</b><small dir="ltr">dzairstore.online</small></div><ArrowUpRight size={16}/></div>
           </div>
         </section>
 
-        <section className="dzg-category-showcase" aria-label={language === "fr" ? "Catégories de boutiques" : "فئات المتاجر"}>
+        <section className="dzg-carriers" aria-label={isFr ? "Transporteurs compatibles en Algérie" : "شركات التوصيل المتوافقة في الجزائر"}>
+          <span className="dzg-carriers-label">{isFr ? "Compatible avec les transporteurs algériens" : "متوافق مع أبرز شركات التوصيل في الجزائر"}</span>
+          <div className="dzg-carriers-logos">
+            {SHIPPING_CARRIERS.map((carrier) => (
+              <div key={carrier.name} className="dzg-carrier-item" title={carrier.name}>
+                <img src={carrier.logo} alt={carrier.name} loading="lazy" decoding="async" />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="dzg-category-showcase" aria-label={isFr ? "Catégories de boutiques" : "فئات المتاجر"}>
           <div className="dzg-category-head">
             <span className="dzg-category-kicker">
               <span className="dzg-category-kicker-dot" />
-              {language === "fr" ? "Pour tous les commerces" : "مناسب لجميع الأنشطة"}
+              {isFr ? "Pour tous les commerces" : "مناسب لجميع الأنشطة"}
             </span>
 
             <h2>
-              {language === "fr"
+              {isFr
                 ? "Votre boutique, quelle que soit votre activité"
                 : "متجرك مهما كان نشاطك"}
             </h2>
 
             <p>
-              {language === "fr"
+              {isFr
                 ? "Présentez vos produits de la manière qui correspond à votre commerce."
                 : "اعرض منتجاتك بالطريقة التي تناسب تجارتك."}
             </p>
@@ -720,7 +744,7 @@ export function LandingPage() {
 
           <div className="dzg-category-tabs" role="tablist">
             {LANDING_CATEGORIES.map((item, index) => {
-              const copy = language === "fr" ? item.fr : item.ar;
+              const copy = isFr ? item.fr : item.ar;
 
               return (
                 <button
@@ -741,10 +765,10 @@ export function LandingPage() {
             <button
               type="button"
               className="dzg-category-arrow dzg-category-prev"
-              aria-label={language === "fr" ? "Catégorie précédente" : "الفئة السابقة"}
+              aria-label={isFr ? "Catégorie précédente" : "الفئة السابقة"}
               onClick={() => goToLandingCategory(landingIndex - 1)}
             >
-              <ArrowLeft size={22} />
+              {isFr ? <ArrowLeft size={22} /> : <ArrowRight size={22} />}
             </button>
 
             <div className="dzg-category-stage">
@@ -754,7 +778,7 @@ export function LandingPage() {
                   LANDING_CATEGORIES.length;
 
                 const item = LANDING_CATEGORIES[index] ?? LANDING_CATEGORIES[0];
-                const copy = language === "fr" ? item.fr : item.ar;
+                const copy = isFr ? item.fr : item.ar;
                 const active = offset === 0;
 
                 return (
@@ -785,10 +809,10 @@ export function LandingPage() {
                         <p>{copy[1]}</p>
 
                         <a href="/dashboard" className="dzg-category-cta">
-                          {language === "fr"
+                          {isFr
                             ? "Créez votre boutique maintenant"
                             : "ابدأ متجرك الآن"}
-                          <ArrowLeft size={17} />
+                          <ActionArrow size={17} />
                         </a>
                       </div>
                     )}
@@ -806,10 +830,10 @@ export function LandingPage() {
             <button
               type="button"
               className="dzg-category-arrow dzg-category-next"
-              aria-label={language === "fr" ? "Catégorie suivante" : "الفئة التالية"}
+              aria-label={isFr ? "Catégorie suivante" : "الفئة التالية"}
               onClick={() => goToLandingCategory(landingIndex + 1)}
             >
-              <ArrowLeft size={22} />
+              {isFr ? <ArrowRight size={22} /> : <ArrowLeft size={22} />}
             </button>
           </div>
 
@@ -819,7 +843,7 @@ export function LandingPage() {
                 <button
                   key={item.ar[0]}
                   type="button"
-                  aria-label={language === "fr" ? item.fr[0] : item.ar[0]}
+                  aria-label={isFr ? item.fr[0] : item.ar[0]}
                   aria-current={index === landingIndex ? "true" : undefined}
                   className={index === landingIndex ? "is-active" : ""}
                   onClick={() => goToLandingCategory(index)}
@@ -833,11 +857,13 @@ export function LandingPage() {
 
         <section className="dzg-trust">
           {[
-            [Users, stats ? formatMoney(stats.stores) : "—", language === "fr" ? "Boutiques publiées" : "متاجر منشورة"],
-            [Package, stats ? formatMoney(stats.products) : "—", language === "fr" ? "Produits publiés" : "منتجات منشورة"],
-            [Zap, stats ? formatMoney(stats.visits) : "—", language === "fr" ? "Visites de la plateforme" : "زيارات المنصة"],
-            [Store, stats ? formatMoney(stats.storeVisits) : "—", language === "fr" ? "Visites des boutiques" : "زيارات المتاجر"],
-          ].map(([Icon, value, label]) => { const I = Icon as typeof Users; return <div key={String(label)}><I size={20} /><div><b>{String(value)}</b><span>{String(label)}</span></div></div>; })}
+            [Users, stats ? formatMoney(stats.stores) : "—", isFr ? "Boutiques publiées" : "متاجر منشورة"],
+            [Package, stats ? formatMoney(stats.products) : "—", isFr ? "Produits publiés" : "منتجات منشورة"],
+            stats && stats.visits > 0
+              ? [Zap, formatMoney(stats.visits), isFr ? "Visites de la plateforme" : "زيارات المنصة"]
+              : [Truck, "58", isFr ? "Wilayas couvertes" : "ولاية مدعومة"],
+            [Store, stats ? formatMoney(stats.storeVisits) : "—", isFr ? "Visites des boutiques" : "زيارات المتاجر"],
+          ].map(([Icon, value, label]) => { const I = Icon as typeof Users; return <div key={String(label)}><I size={20} /><div><b><bdi dir="ltr">{String(value)}</bdi></b><span>{String(label)}</span></div></div>; })}
         </section>
 
         <section className="dzg-split">
@@ -862,7 +888,7 @@ export function LandingPage() {
         <section id="how" className="dzg-how">
           <div className="dzg-section-head"><span className="dzg-tag">{t.howTag}</span><h2>{t.howTitle}</h2></div>
           <div className="dzg-how-grid">
-            {HOW.map(({ n, icon: Icon, ar, fr }) => { const copy = language === "fr" ? fr : ar; return (
+            {HOW.map(({ n, icon: Icon, ar, fr }) => { const copy = isFr ? fr : ar; return (
               <article key={n}>
                 <div className="dzg-how-icon"><Icon size={22} /><i>{n}</i></div>
                 <h3>{copy[0]}</h3>
@@ -888,13 +914,13 @@ export function LandingPage() {
             <div className="dzg-dash-screen">
               <div className="dzg-dash-top"><b>Dzair Store</b><span>{t.dashTag}</span></div>
               <div className="dzg-dash-stats">
-                <div><small>{t.stores}</small><strong>{stats ? formatMoney(stats.stores) : "—"}</strong></div>
-                <div><small>{t.products}</small><strong>{stats ? formatMoney(stats.products) : "—"}</strong></div>
+                <div><small>{t.stores}</small><strong><bdi dir="ltr">{stats ? formatMoney(stats.stores) : "—"}</bdi></strong></div>
+                <div><small>{t.products}</small><strong><bdi dir="ltr">{stats ? formatMoney(stats.products) : "—"}</bdi></strong></div>
               </div>
               <div className="dzg-dash-rows">
-                <div><b>#ORD-4832</b><span>{t.confirmed}</span></div>
-                <div><b>#ORD-4831</b><span className="new">{t.new}</span></div>
-                <div><b>#ORD-4830</b><span>{t.shipping}</span></div>
+                <div><b><bdi dir="ltr">#ORD-4832</bdi></b><span>{t.confirmed}</span></div>
+                <div><b><bdi dir="ltr">#ORD-4831</bdi></b><span className="new">{t.new}</span></div>
+                <div><b><bdi dir="ltr">#ORD-4830</bdi></b><span>{t.shipping}</span></div>
               </div>
             </div>
           </div>
@@ -903,7 +929,7 @@ export function LandingPage() {
         <section id="features" className="dzg-features">
           <div className="dzg-section-head"><span className="dzg-tag">{t.featuresTag}</span><h2>{t.featuresTitle}</h2></div>
           <div className="dzg-feat-grid">
-            {FEATURES.map(({ icon: Icon, ar, fr }) => { const copy = language === "fr" ? fr : ar; return (
+            {FEATURES.map(({ icon: Icon, ar, fr }) => { const copy = isFr ? fr : ar; return (
               <article key={copy[0]}>
                 <div className="dzg-feat-icon"><Icon size={22} /></div>
                 <h3>{copy[0]}</h3>
@@ -915,35 +941,35 @@ export function LandingPage() {
 
         <section id="digital-commerce" className="dzg-digital-section">
           <div className="dzg-digital-copy">
-            <span className="dzg-eyebrow"><Layers3 size={15}/> {language === "fr" ? "UNE EXPÉRIENCE POUR CHAQUE PRODUIT" : "تجربة مصممة لكل نوع من المنتجات"}</span>
-            <h2>{language === "fr" ? <>Le physique. Le digital.<br/><em>Une seule plateforme.</em></> : <>منتجات مادية ورقمية،<br/><em>في منصة واحدة.</em></>}</h2>
-            <p>{language === "fr" ? "Vendez des articles avec livraison ou des fichiers numériques avec un parcours de remise adapté. Chaque activité mérite sa propre expérience." : "بع المنتجات المادية بالتوصيل، أو المنتجات الرقمية بتجربة تسليم تناسبها. لكل نشاط تصميمه ومسار الشراء الذي يحتاجه."}</p>
+            <span className="dzg-eyebrow"><Layers3 size={15}/> {isFr ? "UNE EXPÉRIENCE POUR CHAQUE PRODUIT" : "تجربة مصممة لكل نوع من المنتجات"}</span>
+            <h2>{isFr ? <>Le physique. Le digital.<br/><em>Une seule plateforme.</em></> : <>منتجات مادية ورقمية،<br/><em>في منصة واحدة.</em></>}</h2>
+            <p>{isFr ? "Vendez des articles avec livraison ou des fichiers numériques avec un parcours de remise adapté. Chaque activité mérite sa propre expérience." : "بع المنتجات المادية بالتوصيل، أو المنتجات الرقمية بتجربة تسليم تناسبها. لكل نشاط تصميمه ومسار الشراء الذي يحتاجه."}</p>
             <div className="dzg-digital-points">
-              <div><span><ShoppingBag size={18}/></span><div><b>{language === "fr" ? "Commerce physique" : "المنتجات المادية"}</b><small>{language === "fr" ? "Variantes, stock, commandes et transporteurs." : "المقاسات والمتغيرات والمخزون والطلبات وشركات التوصيل."}</small></div></div>
-              <div><span><Download size={18}/></span><div><b>{language === "fr" ? "Produits numériques" : "المنتجات الرقمية"}</b><small>{language === "fr" ? "Fichiers, guides, modèles et remise après validation du paiement." : "ملفات وكتب وقوالب وتسليم بعد التحقق من الدفع."}</small></div></div>
-              <div><span><Globe2 size={18}/></span><div><b>{language === "fr" ? "Arabe & français" : "العربية والفرنسية"}</b><small>{language === "fr" ? "Une expérience fluide dans les deux langues." : "تجربة متناسقة باللغتين واتجاهي RTL وLTR."}</small></div></div>
+              <div><span><ShoppingBag size={18}/></span><div><b>{isFr ? "Commerce physique" : "المنتجات المادية"}</b><small>{isFr ? "Variantes, stock, commandes et transporteurs." : "المقاسات والمتغيرات والمخزون والطلبات وشركات التوصيل."}</small></div></div>
+              <div><span><Download size={18}/></span><div><b>{isFr ? "Produits numériques" : "المنتجات الرقمية"}</b><small>{isFr ? "Fichiers, guides, modèles et remise après validation du paiement." : "ملفات وكتب وقوالب وتسليم بعد التحقق من الدفع."}</small></div></div>
+              <div><span><Globe2 size={18}/></span><div><b>{isFr ? "Arabe & français" : "العربية والفرنسية"}</b><small>{isFr ? "Une expérience fluide dans les deux langues." : "تجربة متناسقة باللغتين واتجاهي RTL و LTR."}</small></div></div>
             </div>
-            <a href="/dashboard" className="dzg-btn dzg-btn-lg" onClick={() => track("digital-commerce")}>{language === "fr" ? "Créer ma boutique" : "أنشئ متجرك"}<ArrowLeft size={18}/></a>
+            <a href="/dashboard" className="dzg-btn dzg-btn-lg" onClick={() => track("digital-commerce")}>{isFr ? "Créer ma boutique" : "أنشئ متجرك"}<ActionArrow size={18}/></a>
           </div>
-          <div className="dzg-digital-art" aria-label={language === "fr" ? "Aperçu des types de produits" : "معاينة أنواع المنتجات"}>
+          <div className="dzg-digital-art" aria-label={isFr ? "Aperçu des types de produits" : "معاينة أنواع المنتجات"}>
             <div className="dzg-digital-orb"/>
-            <article className="dzg-product-tile dzg-product-ebook"><div className="dzg-ebook-cover"><span>STUDIO<br/>NOTES</span><i>01 / 24</i></div><div><small>{language === "fr" ? "GUIDE NUMÉRIQUE" : "دليل رقمي"}</small><b>{language === "fr" ? "Le guide créatif" : "الدليل الإبداعي"}</b><strong>1 900 DZD</strong></div></article>
-            <article className="dzg-product-tile dzg-product-template"><div className="dzg-template-cover"><span/><span/><span/><span/><b>DESIGN<br/>KIT</b></div><div><small>{language === "fr" ? "MODÈLES & RESSOURCES" : "قوالب وموارد"}</small><b>{language === "fr" ? "Pack créateur" : "حزمة المصمم"}</b><strong>2 500 DZD</strong></div></article>
-            <article className="dzg-product-tile dzg-product-physical"><img src={landingPerfume} alt="" loading="lazy"/><div><small>{language === "fr" ? "PRODUIT PHYSIQUE" : "منتج مادي"}</small><b>{language === "fr" ? "Collection signature" : "المجموعة المميزة"}</b><strong>4 800 DZD</strong></div></article>
-            <div className="dzg-delivery-note"><span><ShieldCheck size={17}/></span><div><b>{language === "fr" ? "Livraison adaptée" : "تسليم يناسب المنتج"}</b><small>{language === "fr" ? "Expédition ou accès numérique" : "شحن أو وصول رقمي"}</small></div><Check size={16}/></div>
+            <article className="dzg-product-tile dzg-product-ebook"><div className="dzg-ebook-cover"><span>STUDIO<br/>NOTES</span><i>01 / 24</i></div><div><small>{isFr ? "GUIDE NUMÉRIQUE" : "دليل رقمي"}</small><b>{isFr ? "Le guide créatif" : "الدليل الإبداعي"}</b><strong><bdi dir="ltr">1 900 DZD</bdi></strong></div></article>
+            <article className="dzg-product-tile dzg-product-template"><div className="dzg-template-cover"><span/><span/><span/><span/><b>DESIGN<br/>KIT</b></div><div><small>{isFr ? "MODÈLES & RESSOURCES" : "قوالب وموارد"}</small><b>{isFr ? "Pack créateur" : "حزمة المصمم"}</b><strong><bdi dir="ltr">2 500 DZD</bdi></strong></div></article>
+            <article className="dzg-product-tile dzg-product-physical"><img src={landingPerfume} alt="" loading="lazy"/><div><small>{isFr ? "PRODUIT PHYSIQUE" : "منتج مادي"}</small><b>{isFr ? "Collection signature" : "المجموعة المميزة"}</b><strong><bdi dir="ltr">4 800 DZD</bdi></strong></div></article>
+            <div className="dzg-delivery-note"><span><ShieldCheck size={17}/></span><div><b>{isFr ? "Livraison adaptée" : "تسليم يناسب المنتج"}</b><small>{isFr ? "Expédition ou accès numérique" : "شحن أو وصول رقمي"}</small></div><Check size={16}/></div>
           </div>
         </section>
 
         <section id="copilot" className="dzg-copilot-section">
           <div className="dzg-copilot-visual">
-            <div className="dzg-copilot-window"><div className="dzg-copilot-top"><span><BrainCircuit size={18}/></span><div><b>Dzair Copilot</b><small>{language === "fr" ? "Votre copilote commerce" : "مساعدك الذكي للتجارة"}</small></div><i>{language === "fr" ? "EXEMPLE" : "مثال توضيحي"}</i></div>
-              <div className="dzg-chat-message user">{language === "fr" ? "Comment évoluent mes ventes cette semaine ?" : "كيف تطورت مبيعاتي هذا الأسبوع؟"}</div>
-              <div className="dzg-chat-answer"><span><Sparkles size={15}/></span><div><b>{language === "fr" ? "Voici ce que montrent vos données" : "هذه أبرز النتائج من بياناتك"}</b><p>{language === "fr" ? "Comparez les commandes, les visites et les sources de trafic pour comprendre les changements." : "قارن الطلبات والزيارات ومصادر الحركة لفهم التغيرات وتحديد الخطوة التالية."}</p><div className="dzg-chat-insights"><span><small>{language === "fr" ? "Commandes" : "الطلبات"}</small><b>+18,6%</b></span><span><small>{language === "fr" ? "Visites" : "الزيارات"}</small><b>+12,4%</b></span></div></div></div>
-              <div className="dzg-chat-prompts"><span>{language === "fr" ? "Analyser les produits" : "حلل المنتجات"}</span><span>{language === "fr" ? "Idées marketing" : "أفكار تسويقية"}</span></div><div className="dzg-chat-input">{language === "fr" ? "Posez une question sur votre boutique…" : "اسأل عن متجرك…"}<span><ArrowUpRight size={16}/></span></div>
+            <div className="dzg-copilot-window"><div className="dzg-copilot-top"><span><BrainCircuit size={18}/></span><div><b>Dzair Copilot</b><small>{isFr ? "Votre copilote commerce" : "مساعدك الذكي للتجارة"}</small></div><i>{isFr ? "EXEMPLE" : "مثال توضيحي"}</i></div>
+              <div className="dzg-chat-message user">{isFr ? "Comment évoluent mes ventes cette semaine ?" : "كيف تطورت مبيعاتي هذا الأسبوع؟"}</div>
+              <div className="dzg-chat-answer"><span><Sparkles size={15}/></span><div><b>{isFr ? "Voici ce que montrent vos données" : "هذه أبرز النتائج من بياناتك"}</b><p>{isFr ? "Comparez les commandes, les visites et les sources de trafic pour comprendre les changements." : "قارن الطلبات والزيارات ومصادر الحركة لفهم التغيرات وتحديد الخطوة التالية."}</p><div className="dzg-chat-insights"><span><small>{isFr ? "Commandes" : "الطلبات"}</small><b><bdi dir="ltr">+18,6%</bdi></b></span><span><small>{isFr ? "Visites" : "الزيارات"}</small><b><bdi dir="ltr">+12,4%</bdi></b></span></div></div></div>
+              <div className="dzg-chat-prompts"><span>{isFr ? "Analyser les produits" : "حلل المنتجات"}</span><span>{isFr ? "Idées marketing" : "أفكار تسويقية"}</span></div><div className="dzg-chat-input">{isFr ? "Posez une question sur votre boutique…" : "اسأل عن متجرك…"}<span><ArrowUpRight size={16}/></span></div>
             </div>
             <div className="dzg-copilot-spark"><Sparkles size={18}/></div>
           </div>
-          <div className="dzg-copilot-copy"><span className="dzg-eyebrow"><BrainCircuit size={15}/> DZAIR COPILOT</span><h2>{language === "fr" ? <>Votre commerce mérite<br/><em>plus qu’un tableau de bord.</em></> : <>تجارتك تستحق أكثر<br/><em>من مجرد لوحة أرقام.</em></>}</h2><p>{language === "fr" ? "Un assistant pensé pour vous aider à comprendre vos données, préparer vos contenus et prendre de meilleures décisions — avec des réponses fondées sur les informations disponibles." : "مساعد يساعدك على فهم بيانات متجرك، وتجهيز المحتوى، وتحويل الأرقام إلى خطوات عملية، بإجابات تستند إلى المعلومات المتاحة فعلًا."}</p><ul><li><Check size={17}/>{language === "fr" ? "Analyse des ventes et des produits" : "تحليل المبيعات والمنتجات"}</li><li><Check size={17}/>{language === "fr" ? "Contenus marketing en arabe et en français" : "محتوى تسويقي بالعربية والفرنسية"}</li><li><Check size={17}/>{language === "fr" ? "Suggestions à valider avant application" : "اقتراحات تراجعها قبل التنفيذ"}</li></ul><a href="#features" className="dzg-text-link">{language === "fr" ? "Découvrir les outils" : "اكتشف أدوات المنصة"}<ArrowLeft size={17}/></a></div>
+          <div className="dzg-copilot-copy"><span className="dzg-eyebrow"><BrainCircuit size={15}/> DZAIR COPILOT</span><h2>{isFr ? <>Votre commerce mérite<br/><em>plus qu’un tableau de bord.</em></> : <>تجارتك تستحق أكثر<br/><em>من مجرد لوحة أرقام.</em></>}</h2><p>{isFr ? "Un assistant pensé pour vous aider à comprendre vos données, préparer vos contenus et prendre de meilleures décisions — avec des réponses fondées sur les informations disponibles." : "مساعد يساعدك على فهم بيانات متجرك، وتجهيز المحتوى، وتحويل الأرقام إلى خطوات عملية، بإجابات تستند إلى المعلومات المتاحة فعلًا."}</p><ul><li><Check size={17}/>{isFr ? "Analyse des ventes et des produits" : "تحليل المبيعات والمنتجات"}</li><li><Check size={17}/>{isFr ? "Contenus marketing en arabe et en français" : "محتوى تسويقي بالعربية والفرنسية"}</li><li><Check size={17}/>{isFr ? "Suggestions à valider avant application" : "اقتراحات تراجعها قبل التنفيذ"}</li></ul><a href="#features" className="dzg-text-link">{isFr ? "Découvrir les outils" : "اكتشف أدوات المنصة"}<ActionArrow size={17}/></a></div>
         </section>
 
         <section id="pricing" className="dzg-pricing">
@@ -957,10 +983,12 @@ export function LandingPage() {
           </div>
           <div className="dzg-price-grid dzg-price-grid-3">
             <article>
-              <h3>{t.free}</h3>
-              <p className="dzg-price">0 <small>دج</small></p>
+              <div className="dzg-price-head">
+                <h3>{t.free}</h3>
+              </div>
+              <p className="dzg-price"><bdi dir="ltr">0</bdi> <small>{isFr ? "DZD" : "دج"}</small></p>
               <ul>
-                <li>{t.upTo} {PRICING.free.productsLimit} {language === "fr" ? "produits" : "منتجات"}</li>
+                <li>{t.upTo} {PRICING.free.productsLimit} {isFr ? "produits" : "منتجات"}</li>
                 <li>{t.upTo} {PRICING.free.ordersLimitPerMonth} {t.ordersMonth}</li>
                 <li>{t.whatsapp58}</li>
                 <li>{t.noCommission}</li>
@@ -968,9 +996,11 @@ export function LandingPage() {
               <a href="/dashboard" className="dzg-btn-outline" onClick={() => track("pricing-free")}>{t.startFree}</a>
             </article>
             <article className="featured">
-              <span className="dzg-badge">{t.proPopular}</span>
-              <h3>Pro</h3>
-              <p className="dzg-price">{formatMoney(proPrice)} <small>{language === "fr" ? `DZD / ${cycle === "yearly" ? "an" : "mois"}` : `دج / ${cycle === "yearly" ? "سنة" : "شهر"}`}</small></p>
+              <div className="dzg-price-head">
+                <h3>Pro</h3>
+                <span className="dzg-badge">{t.proPopular}</span>
+              </div>
+              <p className="dzg-price"><bdi dir="ltr">{formatMoney(proPrice)}</bdi> <small>{isFr ? `DZD / ${cycle === "yearly" ? "an" : "mois"}` : `دج / ${cycle === "yearly" ? "سنة" : "شهر"}`}</small></p>
               <ul>
                 <li>{t.unlimited}</li>
                 <li>{t.removeBrand}</li>
@@ -980,16 +1010,18 @@ export function LandingPage() {
               <a href="/dashboard" className="dzg-btn" onClick={() => track("pricing-pro")}>{t.upgradePro}</a>
             </article>
             <article>
-              <span className="dzg-badge dzg-badge-ship">{t.shippingPlan}</span>
-              <h3>{t.proShipping}</h3>
-              <p className="dzg-price">{formatMoney(shipPrice)} <small>{language === "fr" ? `DZD / ${cycle === "yearly" ? "an" : "mois"}` : `دج / ${cycle === "yearly" ? "سنة" : "شهر"}`}</small></p>
+              <div className="dzg-price-head">
+                <h3>{t.proShipping}</h3>
+                <span className="dzg-badge dzg-badge-ship">{t.shippingPlan}</span>
+              </div>
+              <p className="dzg-price"><bdi dir="ltr">{formatMoney(shipPrice)}</bdi> <small>{isFr ? `DZD / ${cycle === "yearly" ? "an" : "mois"}` : `دج / ${cycle === "yearly" ? "سنة" : "شهر"}`}</small></p>
               <ul>
                 <li>{t.allPro}</li>
                 <li>{t.carrier}</li>
                 <li>{t.tracking}</li>
                 <li>{t.topPriority}</li>
               </ul>
-              <a href="/dashboard" className="dzg-btn-outline" onClick={() => track("pricing-ship")}>{t.proShipping}</a>
+              <a href="/dashboard" className="dzg-btn-outline" onClick={() => track("pricing-ship")}>{t.upgradeShipping}</a>
             </article>
           </div>
           <p className="dzg-ship-note">{t.shippingNote}</p>
@@ -1015,7 +1047,7 @@ export function LandingPage() {
             <h2>{t.finalTitle}</h2>
             <p>{t.finalDesc}</p>
           </div>
-          <a href="/dashboard" className="dzg-btn dzg-btn-lg" onClick={() => track("final")}>{t.startNow} <ArrowLeft size={18} /></a>
+          <a href="/dashboard" className="dzg-btn dzg-btn-lg" onClick={() => track("final")}>{t.startNow} <ActionArrow size={18} /></a>
         </section>
       </main>
 
@@ -1028,8 +1060,8 @@ export function LandingPage() {
           <a href="#home">{t.navHome}</a>
           <a href="#features">{t.navFeatures}</a>
           <a href="#how">{t.navHow}</a>
+          <a href="#pricing">{t.navPricing}</a>
           <a href="#faq">{t.navFaq}</a>
-          <a href="/dashboard">{t.contact}</a>
           <a href="/privacy">{t.privacy}</a>
           <a href="/terms">{t.terms}</a>
         </nav>

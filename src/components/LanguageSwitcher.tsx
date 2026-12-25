@@ -1,23 +1,18 @@
-import { useEffect, useState } from "react";
-import { getLanguage, setLanguage, type LanguageCode } from "../i18n";
+import { setLanguage, useLanguage, type LanguageCode } from "../i18n";
 
 export default function LanguageSwitcher() {
-  const [language, setCurrentLanguage] = useState<LanguageCode>("ar");
-
-  useEffect(() => {
-    setCurrentLanguage(getLanguage());
-  }, []);
+  const language = useLanguage();
 
   function changeLanguage(next: LanguageCode) {
+    if (next === language) return;
     setLanguage(next);
-    setCurrentLanguage(next);
-    window.location.reload();
   }
 
   return (
     <div className="language-switcher" role="group" aria-label={language === "fr" ? "Langue" : "اللغة"}>
       <button
         type="button"
+        aria-pressed={language === "ar"}
         className={language === "ar" ? "active" : ""}
         onClick={() => changeLanguage("ar")}
       >
@@ -25,6 +20,7 @@ export default function LanguageSwitcher() {
       </button>
       <button
         type="button"
+        aria-pressed={language === "fr"}
         className={language === "fr" ? "active" : ""}
         onClick={() => changeLanguage("fr")}
       >

@@ -596,10 +596,18 @@ export type PlatformStats = {
 };
 
 export async function recordPlatformVisit(): Promise<number | null> {
+  const unavailableKey = "dzair_platform_visit_rpc_unavailable";
+  if (typeof window !== "undefined" && window.sessionStorage.getItem(unavailableKey) === "1") {
+    return null;
+  }
   try {
     const { data, error } = await supabase.rpc("record_platform_visit");
     if (error) {
-      console.warn("[platform-visit]", error.message);
+      if (typeof window !== "undefined" && /not found|404|could not find/i.test(error.message)) {
+        window.sessionStorage.setItem(unavailableKey, "1");
+      } else {
+        console.warn("[platform-visit]", error.message);
+      }
       return null;
     }
     return Number(data) || 0;

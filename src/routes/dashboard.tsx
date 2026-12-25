@@ -1,5 +1,5 @@
 import LanguageSwitcher from "../components/LanguageSwitcher";
-import { getLanguage, type LanguageCode } from "../i18n";
+import { useLanguage, type LanguageCode } from "../i18n";
 import { dashboardTranslations } from "../i18n/dashboard";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -87,8 +87,11 @@ const defaultProducts: Product[] = [
 ];
 
 function Dashboard() {
-  const language = getLanguage();
+  const language = useLanguage();
   const t = dashboardTranslations[language];
+  useEffect(() => {
+    document.title = language === "fr" ? "Tableau de bord | Dzair Store" : "لوحة التاجر | دزاير ستور";
+  }, [language]);
   const [tab, setTab] = useState("overview");
   const [settings, setSettings] = useState(defaults);
   const [products, setProducts] = useState<Product[]>([]);
@@ -354,25 +357,40 @@ function Dashboard() {
   }
 
   if (!userEmail) {
+    const fr = language === "fr";
     return (
-      <main dir="rtl" className="merchant-auth">
-        <a className="merchant-auth-brand" href="/">DZAIR STORE <span>دزاير ستور</span></a>
+      <main dir={fr ? "ltr" : "rtl"} className="merchant-auth">
+        <header className="merchant-auth-topbar">
+          <a className="merchant-auth-brand" href="/">
+            <span className="merchant-auth-brand-mark" aria-hidden="true">
+              <ShoppingBag size={18} />
+            </span>
+            <span>
+              <strong>Dzair Store</strong>
+              <small>{fr ? "Espace commerçant" : "مساحة التاجر"}</small>
+            </span>
+          </a>
+          <LanguageSwitcher />
+        </header>
         {signupMailModal && (
           <div className="auth-mail-overlay" role="dialog" aria-modal="true">
             <div className="auth-mail-card">
               <div className="auth-mail-icon"><Mail size={28} /></div>
               <h2>{t.accountCreated}</h2>
               <p>
-                أرسلنا رابط تأكيد إلى بريدك:
+                {fr ? "Nous avons envoyé un lien de confirmation à votre e-mail :" : "أرسلنا رابط تأكيد إلى بريدك:"}
                 <br />
                 <strong dir="ltr">{email}</strong>
               </p>
               <p className="auth-mail-hint">
-                افتح البريد واضغط الرابط لتفعيل الحساب. بعدها ستُعاد مباشرة إلى
-                <b>{language === "fr" ? "Tableau de bord" : "لوحة التحكم"}</b> {language === "fr" ? "où votre boutique prend forme." : "حيث يُجهَّز متجرك."}
+                {fr ? (
+                  <>Ouvrez votre boîte mail et cliquez sur le lien pour activer votre compte. Vous serez ensuite redirigé vers le <b>Tableau de bord</b> où votre boutique prend forme.</>
+                ) : (
+                  <>افتح البريد واضغط الرابط لتفعيل الحساب. بعدها ستُعاد مباشرة إلى <b>لوحة التحكم</b> حيث يُجهَّز متجرك.</>
+                )}
               </p>
               <button type="button" className="auth-mail-btn" onClick={() => setSignupMailModal(false)}>
-                حسناً، سأتحقق من بريدي
+                {fr ? "Compris, je vérifie mes e-mails" : "حسناً، سأتحقق من بريدي"}
               </button>
             </div>
           </div>
@@ -380,78 +398,92 @@ function Dashboard() {
         <form onSubmit={handleAuth} className="merchant-auth-form">
           <div>
             <p className="merchant-auth-kicker">DZAIR STORE / {t.merchantSpace}</p>
-            <h1>{authMode === "login" ? (language === "fr" ? "Ravi de vous revoir." : "أهلاً بعودتك.") : (language === "fr" ? "Créez votre boutique." : "ابدأ حكاية متجرك.")}</h1>
-            <p className="merchant-auth-subtitle">{authMode === "login" ? (language === "fr" ? "Connectez-vous pour gérer votre boutique et vos commandes." : "ادخل لإدارة متجرك وطلباتك.") : (language === "fr" ? "Créez votre compte et commencez à configurer votre boutique." : "أنشئ حسابك وابدأ بتجهيز متجرك.")}</p>
+            <h1>{authMode === "login" ? (fr ? "Ravi de vous revoir." : "أهلاً بعودتك.") : (fr ? "Créez votre boutique." : "ابدأ حكاية متجرك.")}</h1>
+            <p className="merchant-auth-subtitle">{authMode === "login" ? (fr ? "Connectez-vous pour gérer votre boutique et vos commandes." : "ادخل لإدارة متجرك وطلباتك.") : (fr ? "Créez votre compte et commencez à configurer votre boutique." : "أنشئ حسابك وابدأ بتجهيز متجرك.")}</p>
           </div>
-          <label className="block text-sm">{language === "fr" ? "E-mail" : "البريد الإلكتروني"}
-            <input className="mt-1 w-full rounded-xl bg-black/30 border border-white/10 px-3 py-2" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
+          <label className="block text-sm">{fr ? "Adresse e-mail" : "البريد الإلكتروني"}
+            <input
+              dir="ltr"
+              className="mt-1 w-full rounded-xl bg-black/30 border border-white/10 px-3 py-2"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder={fr ? "merchant@example.com" : "merchant@example.com"}
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+            />
           </label>
-          <label className="block text-sm">{language === "fr" ? "Mot de passe" : "كلمة المرور"}
+          <label className="block text-sm">{fr ? "Mot de passe" : "كلمة المرور"}
             <div className="auth-pass-wrap">
               <input
+                dir="ltr"
                 className="mt-1 w-full rounded-xl bg-black/30 border border-white/10 px-3 py-2 pe-11"
                 type={showPass ? "text" : "password"}
                 required
                 minLength={6}
+                placeholder="••••••••"
                 autoComplete={authMode === "login" ? "current-password" : "new-password"}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
               />
-              <button type="button" className="auth-eye" onClick={() => setShowPass(v => !v)} aria-label={showPass ? (language === "fr" ? "Masquer" : "إخفاء") : (language === "fr" ? "Afficher" : "إظهار")}>
+              <button type="button" className="auth-eye" onClick={() => setShowPass(v => !v)} aria-label={showPass ? (fr ? "Masquer" : "إخفاء") : (fr ? "Afficher" : "إظهار")}>
                 {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </label>
           {authMode === "signup" && (
-            <label className="block text-sm">{language === "fr" ? "Confirmer le mot de passe" : "تأكيد كلمة المرور"}
+            <label className="block text-sm">{fr ? "Confirmer le mot de passe" : "تأكيد كلمة المرور"}
               <div className="auth-pass-wrap">
                 <input
+                  dir="ltr"
                   className="mt-1 w-full rounded-xl bg-black/30 border border-white/10 px-3 py-2 pe-11"
                   type={showPass2 ? "text" : "password"}
                   required
                   minLength={6}
+                  placeholder="••••••••"
                   autoComplete="new-password"
                   value={password2}
                   onChange={e => setPassword2(e.target.value)}
                 />
-                <button type="button" className="auth-eye" onClick={() => setShowPass2(v => !v)} aria-label={showPass2 ? (language === "fr" ? "Masquer" : "إخفاء") : (language === "fr" ? "Afficher" : "إظهار")}>
+                <button type="button" className="auth-eye" onClick={() => setShowPass2(v => !v)} aria-label={showPass2 ? (fr ? "Masquer" : "إخفاء") : (fr ? "Afficher" : "إظهار")}>
                   {showPass2 ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </label>
           )}
-          {authError && <p className="text-sm text-red-400">{authError}</p>}
+          {authError && <p className="text-sm text-red-500">{authError}</p>}
 
           {authMode === "login" && (
-                                <button
-                                  type="button"
-                                  disabled={authBusy}
-                                  className="merchant-auth-forgot"
-                                  onClick={handleResetPassword}
-                                >
-                                  نسيت كلمة المرور؟
-                                </button>
-                              )}
+            <button
+              type="button"
+              disabled={authBusy}
+              className="merchant-auth-forgot"
+              onClick={handleResetPassword}
+            >
+              {fr ? "Mot de passe oublié ?" : "نسيت كلمة المرور؟"}
+            </button>
+          )}
 
-                              <div className="merchant-auth-divider">
-                                <span>{language === "fr" ? "ou" : "أو"}</span>
-                              </div>
-
-                              <button
-                                type="button"
-                                disabled={authBusy}
-                                className="merchant-auth-google"
-                                onClick={handleGoogle}
-                              >
-                                <img src="/google.svg" alt="" aria-hidden="true" />
-                                <span>{authMode === "login" ? (language === "fr" ? "Continuer avec Google" : "المتابعة باستخدام Google") : (language === "fr" ? "S’inscrire avec Google" : "التسجيل باستخدام Google")}</span>
-                              </button>
-
-                              <button disabled={authBusy} className="merchant-auth-submit">
-            {authBusy ? (language === "fr" ? "Chargement…" : "جاري…") : authMode === "login" ? (language === "fr" ? "Connexion" : "دخول") : (language === "fr" ? "Créer un compte" : "تسجيل")}
+          <button type="submit" disabled={authBusy} className="merchant-auth-submit">
+            {authBusy ? (fr ? "Chargement…" : "جاري…") : authMode === "login" ? (fr ? "Connexion" : "دخول") : (fr ? "Créer un compte" : "تسجيل")}
           </button>
-           <button type="button" className="merchant-auth-switch" onClick={() => { setAuthMode(m => m === "login" ? "signup" : "login"); setAuthError(""); setPassword2(""); }}>
-            {authMode === "login" ? (language === "fr" ? "Vous n’avez pas de compte ? Inscrivez-vous" : "ليس لديك حساب؟ سجّل") : (language === "fr" ? "Vous avez déjà un compte ? Connectez-vous" : "لديك حساب؟ ادخل")}
+
+          <div className="merchant-auth-divider">
+            <span>{fr ? "ou" : "أو"}</span>
+          </div>
+
+          <button
+            type="button"
+            disabled={authBusy}
+            className="merchant-auth-google"
+            onClick={handleGoogle}
+          >
+            <img src="/google.svg" alt="" aria-hidden="true" />
+            <span>{authMode === "login" ? (fr ? "Continuer avec Google" : "المتابعة باستخدام Google") : (fr ? "S’inscrire avec Google" : "التسجيل باستخدام Google")}</span>
+          </button>
+
+          <button type="button" className="merchant-auth-switch" onClick={() => { setAuthMode(m => m === "login" ? "signup" : "login"); setAuthError(""); setPassword2(""); }}>
+            {authMode === "login" ? (fr ? "Vous n’avez pas de compte ? Inscrivez-vous" : "ليس لديك حساب؟ سجّل") : (fr ? "Vous avez déjà un compte ? Connectez-vous" : "لديك حساب؟ ادخل")}
           </button>
         </form>
       </main>
